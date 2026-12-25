@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GTA 6 Missables &amp; Story-Only Tracker</title>
+  <meta name="description" content="Free, no-login, strictly chronological GTA 6 checklist for all 71 missable items, timed quests, and 9 permanent manual save slots. Auto-saves locally in your browser." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      background: radial-gradient(circle at top right, rgba(236, 72, 153, 0.14), transparent 36%),
+                  radial-gradient(circle at top left, rgba(6, 182, 212, 0.12), transparent 34%),
+                  #0b1120;
+      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      backdrop-filter: blur(10px);
+    }
+    .tab-active {
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.25), rgba(6, 182, 212, 0.22));
+      border-color: rgba(244, 114, 182, 0.65);
+      color: #fff;
+    }
+    .save-row {
+      background: rgba(14, 116, 144, 0.22);
+      border-left: 4px solid #22d3ee;
+    }
+    .done-row {
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body class="min-h-screen overflow-x-hidden pb-12">
+
+  <!-- Dismissible Spoiler Banner -->
+  <div id="spoilerBanner" class="bg-amber-500/15 border-b border-amber-400/30 text-amber-100 text-xs sm:text-sm px-4 py-2.5 flex items-center justify-between gap-3">
+    <div>
+      <strong class="text-amber-300">Spoiler Warning:</strong>
+      Contains Chapter 1–5 mission names, timed side quests, and late-game item details.
+    </div>
+    <button onclick="dismissSpoiler()" class="shrink-0 min-h-[36px] px-3 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-100 font-medium transition">
+      Dismiss
+    </button>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7">
+    <!-- Header -->
+    <header class="glass rounded-2xl p-5 sm:p-6 mb-5 shadow-xl">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-pink-400 font-semibold mb-1">
+            <span>Vice City &bull; Leonida</span>
+            <span class="text-slate-600">|</span>
+            <span class="text-cyan-400">91-Mission Spine</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            GTA 6 Missables &amp; Story-Only Tracker
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1.5">
+            Free, no login &mdash; progress saves automatically in your browser. Use <strong class="text-cyan-300">Export JSON</strong> to move between phone and PC.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openAddModal()" class="min-h-[44px] px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-500 text-white text-sm font-semibold shadow transition">
+            + Add Item
+          </button>
+          <button onclick="exportJSON()" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-sm font-medium transition">
+            Export JSON
+          </button>
+          <label class="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-sm font-medium cursor-pointer flex items-center transition">
+            Import JSON
+            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+          </label>
+          <button onclick="exportCSV()" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-sm font-medium transition">
+            Export CSV
+          </button>
+          <button onclick="resetData()" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900/80 border border-rose-700/60 text-rose-200 text-sm font-medium transition">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex flex-wrap gap-2 mt-5 pt-4 border-t border-slate-700/60">
+        <button data-tab="checklist" onclick="switchTab('checklist')" class="tab-btn min-h-[44px] px-4 py-2 rounded-xl border border-slate-700 text-sm font-semibold text-slate-300 hover:text-white transition">
+          Checklist
+        </button>
+        <button data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn min-h-[44px] px-4 py-2 rounded-xl border border-slate-700 text-sm font-semibold text-slate-300 hover:text-white transition">
+          Dashboard
+        </button>
+        <button data-tab="saves" onclick="switchTab('saves')" class="tab-btn min-h-[44px] px-4 py-2 rounded-xl border border-slate-700 text-sm font-semibold text-slate-300 hover:text-white transition">
+          Manual Save Slots (9)
+        </button>
+        <button data-tab="skips" onclick="switchTab('skips')" class="tab-btn min-h-[44px] px-4 py-2 rounded-xl border border-slate-700 text-sm font-semibold text-slate-300 hover:text-white transition">
+          Safe to Skip (8)
+        </button>
+      </nav>
+    </header>
+
+    <!-- DASHBOARD VIEW -->
+    <section id="tab-dashboard" class="hidden space-y-5">
+      <div id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="glass rounded-2xl p-5">
+          <h2 class="text-lg font-bold text-white mb-4">Progress by Chapter</h2>
+          <div id="chapterBreakdown" class="space-y-3"></div>
+        </div>
+        <div class="glass rounded-2xl p-5">
+          <h2 class="text-lg font-bold text-white mb-4">Progress by Category</h2>
+          <div id="categoryBreakdown" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHECKLIST VIEW -->
+    <section id="tab-checklist" class="space-y-4">
+      <!-- Sticky Filters -->
+      <div class="glass rounded-2xl p-3.5 sm:p-4 sticky top-2 z-20 shadow-lg">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="searchInput" type="text" placeholder="Search item, mission, weapon, deadline..." oninput="renderChecklist()"
+            class="flex-1 min-h-[44px] px-3.5 rounded-xl bg-slate-900/90 border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-pink-500" />
+          <button onclick="toggleMobileFilters()" class="sm:hidden min-h-[44px] px-4 rounded-xl bg-slate-800 border border-slate-600 text-sm font-medium text-slate-200">
+            Filters
+          </button>
+        </div>
+        <div id="filterControls" class="hidden sm:grid grid-cols-2 lg:grid-cols-4 gap-2.5 mt-2.5">
+          <select id="chapterFilter" onchange="renderChecklist()" class="min-h-[44px] px-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100">
+            <option value="">All Chapters</option>
+          </select>
+          <select id="categoryFilter" onchange="renderChecklist()" class="min-h-[44px] px-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100">
+            <option value="">All Categories</option>
+          </select>
+          <select id="priorityFilter" onchange="renderChecklist()" class="min-h-[44px] px-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100">
+            <option value="">All Priorities</option>
+            <option value="Critical">Critical</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+            <option value="Optional">Optional</option>
+          </select>
+          <select id="statusFilter" onchange="renderChecklist()" class="min-h-[44px] px-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100">
+            <option value="">All Statuses</option>
+            <option value="Not Started">Not Started</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Done">Done</option>
+            <option value="Skipped">Skipped</option>
+            <option value="Missed">Missed</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-400 mt-2.5 px-1">
+          <span id="resultCount">Showing 0 items</span>
+          <span id="quickProgress">0% complete</span>
+        </div>
+      </div>
+
+      <div id="checklistContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- MANUAL SAVE SLOTS VIEW -->
+    <section id="tab-saves" class="hidden">
+      <div class="glass rounded-2xl p-5">
+        <h2 class="text-lg font-bold text-white mb-1">Recommended Permanent Manual Save Slots</h2>
+        <p class="text-sm text-slate-400 mb-4">GTA 6 has no mission replay or chapter select at launch. Keep these 9 slots untouched as your permanent rewind points.</p>
+        <div id="savesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- SAFE TO SKIP VIEW -->
+    <section id="tab-skips" class="hidden">
+      <div class="glass rounded-2xl p-5">
+        <h2 class="text-lg font-bold text-white mb-1">Safe to Skip During Story (Post-Game Free Roam)</h2>
+        <p class="text-sm text-slate-400 mb-4">Activities you can safely leave until after credits &mdash; plus the two Chapter 1 traps to avoid.</p>
+        <div id="skipsList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-8 glass rounded-2xl p-5 text-xs text-slate-400 space-y-2">
+      <p>
+        <strong class="text-slate-200">Sources &amp; Credits:</strong>
+        Compiled from <strong class="text-slate-200">Personal Playthrough Experience</strong>, <strong class="text-slate-200">Friends</strong>, and cross-referenced with GameSpot, ConquestCapped, GTA BOOM, U7BUY, SPACE4GAMES, G2A News, and MetaForge.
+      </p>
+      <p>
+        <strong class="text-slate-200">Privacy &amp; Saving:</strong>
+        100% free, no login, no ads, no tracking. All progress stays locally in your browser's <code class="text-cyan-300">localStorage</code>.
+      </p>
+      <p class="text-slate-500">
+        Unofficial fan-made project. <em>Grand Theft Auto VI</em> and related trademarks belong to Rockstar Games / Take-Two Interactive.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Add / Edit Modal -->
+  <div id="itemModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modalTitle" class="text-lg font-bold text-white">Add Missable Item</h3>
+        <button onclick="closeModal()" class="min-w-[40px] min-h-[40px] rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">✕</button>
+      </div>
+      <form id="itemForm" onsubmit="saveItem(event)" class="space-y-3">
+        <input type="hidden" id="editIndex" value="-1" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Order #</label>
+            <input id="fOrder" type="number" required class="w-full min-h-[42px] px-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Chapter</label>
+            <select id="fChapter" class="w-full min-h-[42px] px-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+              <option>Prologue</option>
+              <option>Chapter 1 (The Keys)</option>
+              <option>Chapter 2 (Port Gellhorn)</option>
+              <option>Chapter 3 (Vice City)</option>
+              <option>Chapter 4 (Ocean Beach)</option>
+              <option>Chapter 5 (The Finale)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Category</label>
+            <select id="fCategory" class="w-full min-h-[42px] px-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+              <option>Save Point</option>
+              <option>Side Mission (Timed)</option>
+              <option>Mission Missable</option>
+              <option>Optional Mission</option>
+              <option>Collectible</option>
+              <option>Weapon / Gear</option>
+              <option>Money / Strategy</option>
+              <option>Optional / Flavor</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Priority</label>
+            <select id="fPriority" class="w-full min-h-[42px] px-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white">
+              <option>Critical</option>
+              <option>High</option>
+              <option>Medium</option>
+              <option>Low</option>
+              <option>Optional</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Item / Event Title</label>
+          <input id="fTitle" type="text" required class="w-full min-h-[42px] px-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Deadline / Point of No Return</label>
+          <input id="fDeadline" type="text" class="w-full min-h-[42px] px-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">What to Do (Action)</label>
+          <textarea id="fAction" rows="3" class="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Reward / Effect</label>
+            <input id="fReward" type="text" class="w-full min-h-[42px] px-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Source</label>
+            <input id="fSource" type="text" class="w-full min-h-[42px] px-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Personal Notes</label>
+          <textarea id="fNotes" rows="2" class="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="min-h-[44px] px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm text-slate-200">Cancel</button>
+          <button type="submit" class="min-h-[44px] px-5 rounded-xl bg-pink-600 hover:bg-pink-500 text-sm font-semibold text-white">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "gta6_missables_tracker_v10";
+    const SPOILER_KEY = "gta6_spoiler_dismissed";
+    const DEFAULT_ITEMS = [{"order": 1, "chapter": "Prologue", "category": "Optional / Flavor", "priority": "Optional", "title": "Lucia's Hidden Jet Ski Dialogue", "deadline": "End of Prologue", "action": "Optional extra flavor dialogue; no gameplay item or reward locks.", "reward": "Flavor dialogue", "req100": "No", "status": "Not Started", "source": "", "notes": ""}, {"order": 2, "chapter": "Prologue", "category": "Save Point", "priority": "High", "title": "Manual Save: Prologue End", "deadline": "Start of Chapter 1", "action": "Create a permanent manual save as soon as you gain control in the Keys.", "reward": "Safety net", "req100": "No", "status": "Not Started", "source": "", "notes": ""}, {"order": 3, "chapter": "Chapter 1 (The Keys)", "category": "Money / Strategy", "priority": "Medium", "title": "Kingfishers Camp Cash", "deadline": "During 'Gone Fishing'", "action": "Search the trailer during the Gone Fishing mission for extra cash before finishing the chapter.", "reward": "Missable mission cash", "req100": "No", "status": "Not Started", "source": "U7BUY", "notes": ""}, {"order": 4, "chapter": "Chapter 1 (The Keys)", "category": "Collectible", "priority": "Medium", "title": "Macizo Cigars (Cigar Box)", "deadline": "During 'Pipework'", "action": "Pick up the box Mandy throws on the ground after fixing the sink.", "reward": "Unique item", "req100": "No", "status": "Not Started", "source": "IGN Chapter 1 Missables", "notes": ""}, {"order": 5, "chapter": "Chapter 1 (The Keys)", "category": "Side Mission (Timed)", "priority": "High", "title": "Get Shirley's Rum", "deadline": "Before 'Tourist Trap'", "action": "After Pipework, stop when Shirley calls out near Jason's house. Buy Salty Squid rum at Three Sheets Liquor (check behind store for ~$1,300 parrot stash) and deliver it BEFORE looking into the strange noises behind the shop.", "reward": "Focus +3% buff, unlocks Shirley's 2nd job, ~$1,300 parrot stash", "req100": "No", "status": "Not Started", "source": "ConquestCapped; GTA BOOM; MetaForge", "notes": ""}, {"order": 6, "chapter": "Chapter 1 (The Keys)", "category": "Side Mission (Timed)", "priority": "Medium", "title": "Steal the Scooter (Shirley)", "deadline": "Before 'Tourist Trap'", "action": "About a day after delivering the rum, take Peggy's mobility scooter from the driveway across the water and ride it onto Shirley's porch.", "reward": "Unlocks Shirley's pink Penumbra (drivable even after leaving Key Lento)", "req100": "No", "status": "Not Started", "source": "ConquestCapped; SPACE4GAMES; MetaForge", "notes": ""}, {"order": 7, "chapter": "Chapter 1 (The Keys)", "category": "Mission Missable", "priority": "Medium", "title": "Arnold's Thank-You (Hey Arnold!)", "deadline": "During 'Hey Arnold!'", "action": "Let Arnold go instead of shooting him.", "reward": "Unconfirmed ~$10,000 transfer + keeps Criminal Profile clean", "req100": "No", "status": "Not Started", "source": "ConquestCapped", "notes": ""}, {"order": 8, "chapter": "Chapter 1 (The Keys)", "category": "Money / Strategy", "priority": "Critical", "title": "Tomas Necklace (Lucia's Necklace — $475)", "deadline": "Before 'Coming Home'", "action": "Purchase at The Siren's Chest for $475.", "reward": "Makes Ch. 2 motel objective easier", "req100": "No", "status": "Not Started", "source": "IGN Chapter 1 Missables; MetaForge", "notes": ""}, {"order": 9, "chapter": "Chapter 1 (The Keys)", "category": "Optional / Flavor", "priority": "Medium", "title": "Homecoming Errands & House Repairs", "deadline": "Before 'Coming Home'", "action": "Before 'Coming Home': carry groceries from trunk into the house before picking up Lucia in Hamlet, get flowers, haircut, Lucia's clothes from Andy, and house repairs (front steps, roof, railing, bedroom wall, paint).", "reward": "Head start on relationship level", "req100": "No", "status": "Not Started", "source": "ConquestCapped; SPACE4GAMES; MetaForge", "notes": ""}, {"order": 10, "chapter": "Chapter 1 (The Keys)", "category": "Side Mission (Timed)", "priority": "Critical", "title": "Find the Lost Drugs & Sell to Donnie", "deadline": "Before 'Swamped'", "action": "Collect 4 lost drug packages around Cottonmouth Lake/swamp; sell to Donnie (not Brian).", "reward": "Higher cash payout; Donnie leaves after Swamped", "req100": "No", "status": "Not Started", "source": "IGN / Beebom; MetaForge", "notes": "MetaForge: Finding the drugs lasts until Tourist Trap, but Donnie's drop-off pays more than Brian's and vanishes after Swamped."}, {"order": 11, "chapter": "Chapter 1 (The Keys)", "category": "Optional / Flavor", "priority": "Medium", "title": "Balcony Meditation with Lucia", "deadline": "Right after 'Down to Earth'", "action": "Accept Lucia's invite to meditate on the balcony (one-time spot).", "reward": "Unique scene / possible trophy", "req100": "No", "status": "Not Started", "source": "ConquestCapped; SPACE4GAMES", "notes": "If missed, another chance unlocks after Coffee Break (Ch. 2) for the Positive Mental Attitude trophy."}, {"order": 12, "chapter": "Chapter 1 (The Keys)", "category": "Weapon / Gear", "priority": "High", "title": "Sunglasses for Lucia (Otaria Yacht)", "deadline": "During 'Day Release'", "action": "When looking for Mattia on the yacht, stay on the middle deck (bow), walk to the couple by the railing next to the stairs, focus (L2/LT) and talk to them, then accept the sunglasses. Save found eyewear in your wardrobe afterward.", "reward": "Missable yacht sunglasses for Lucia", "req100": "No", "status": "Not Started", "source": "IGN / YouTube / Beebom", "notes": ""}, {"order": 13, "chapter": "Chapter 1 (The Keys)", "category": "Optional Mission", "priority": "High", "title": "Clock Out (Lucia's Call)", "deadline": "After 'Day Release' (before 4 PM)", "action": "Accept Lucia's call after Day Release and arrive at the Key Lento Community Center before 4 PM.", "reward": "Missable optional mission", "req100": "No", "status": "Not Started", "source": "U7BUY", "notes": ""}, {"order": 14, "chapter": "Chapter 1 (The Keys)", "category": "Side Mission (Timed)", "priority": "High", "title": "Ring the Bell! (Cal)", "deadline": "Start of 'Swamped'", "action": "Answer Cal's text, meet him at Rusty Anchor, and drive him home.", "reward": "Rusty Anchor T-shirt & cap", "req100": "No", "status": "Not Started", "source": "IGN / YouTube / Beebom", "notes": ""}, {"order": 15, "chapter": "Chapter 1 (The Keys)", "category": "Weapon / Gear", "priority": "High", "title": "Donnie's Aviator Sunglasses (Jason)", "deadline": "During 'Don Gone'", "action": "Inside Donnie's trailer, look on the shelves at the entrance to the bedroom/bathroom before leaving. Keep them equipped or save them in your wardrobe.", "reward": "Unique aviator sunglasses for Jason", "req100": "No", "status": "Not Started", "source": "IGN / Beebom", "notes": "If missed, another chance unlocks after Coffee Break (Ch. 2) for the Positive Mental Attitude trophy."}, {"order": 16, "chapter": "Chapter 1 (The Keys)", "category": "Weapon / Gear", "priority": "High", "title": "Donnie's H&L .38 Revolver", "deadline": "During 'Don Gone'", "action": "Loot from the trunk of Donnie's red Blista before setting the car alight. Standard .38 at Ammu-Nation ($1,075) is a different gun.", "reward": "Unique revolver", "req100": "No", "status": "Not Started", "source": "IGN Chapter 1 Missables; GTA BOOM; SPACE4GAMES; MetaForge", "notes": "Once picked up, gold weapons stay equippable from your weapon locker even if swapped. MetaForge notes it can be recovered later from a locker if missed."}, {"order": 17, "chapter": "Chapter 1 (The Keys)", "category": "Money / Strategy", "priority": "Medium", "title": "Empty Brian's Mailbox", "deadline": "Before 'Recalibration'", "action": "Collect pending drop payouts from Jason's mailbox.", "reward": "Extra cash", "req100": "No", "status": "Not Started", "source": "ConquestCapped; SPACE4GAMES", "notes": ""}, {"order": 18, "chapter": "Chapter 1 (The Keys)", "category": "Collectible", "priority": "High", "title": "Jason's House Magazines (x5)", "deadline": "Before 'Tourist Trap'", "action": "Read all 5 publications before leaving Ch. 1: (1) Ashes of Glory (bedside table), (2) Lethal By Design (living room table), (3) Orca: A Whole Different Animal (east window table), (4) Off the Hook (tool shed beneath house), (5) Body Copy (rear deck near exercise gear). Alt copies exist elsewhere.", "reward": "2 missable magazines", "req100": "No", "status": "Not Started", "source": "GameSpot (Strangers & Freaks); U7BUY; MetaForge", "notes": ""}, {"order": 19, "chapter": "Chapter 1 (The Keys)", "category": "Weapon / Gear", "priority": "Optional", "title": "Free Unique Weapons (Ch. 1)", "deadline": "Before 'Tourist Trap'", "action": "Gun Nut SMS-01 (Key Lento stilt house), Assassin Nipper .38 (beached boat), Smuggler Gorse 425 (sandbar north).", "reward": "Saves cash; owned uniques carry over", "req100": "Maybe", "status": "Not Started", "source": "IGN Chapter 1 Missables; GTA BOOM", "notes": ""}, {"order": 20, "chapter": "Chapter 1 (The Keys)", "category": "Side Mission (Timed)", "priority": "Medium", "title": "Kirk (Mr. Mangrove / Skunk Ape)", "deadline": "Start in Ch. 1–2 (before leaving area)", "action": "Read the 'Skunk Ape' / 'Mr. Mangrove' flier on a poster board in Key Lento or Grassrivers, or drive past Kirk's truck east of Pelican River & north of Gullet Marsh.", "reward": "Strangers & Freaks questline", "req100": "Maybe", "status": "Not Started", "source": "GameSpot (Strangers & Freaks)", "notes": ""}, {"order": 21, "chapter": "Chapter 1 (The Keys)", "category": "Money / Strategy", "priority": "Critical", "title": "BuckMe Savings & Cash Dump", "deadline": "Before 'Tourist Trap'", "action": "Take cash out of bedroom floor stash -> deposit at ATM -> BuckMe 'Buck Yourself' into Family Savings (EXACTLY $5,000 max, non-withdrawable in Ch. 1). Spend rest on weapons/attachments/tattoos. NO car upgrades.", "reward": "$5,000 + gear carry to Ch. 2", "req100": "No", "status": "Not Started", "source": "IGN Chapter 1 Missables; GTA BOOM; MetaForge", "notes": "YOU LOSE: wallet cash, BuckMe checking, floor stash cash, Key Lento house, personal vehicles (incl. Ultimate Edition cars), and Jason's fitness gains (drop during Ch. 2 recovery). YOU KEEP: Family Savings (up to $5,000 Ch. 1 goal), Lucia relationship level, and picked-up unique weapons."}, {"order": 22, "chapter": "Chapter 1 (The Keys)", "category": "Save Point", "priority": "Critical", "title": "Manual Save: Pre-Tourist Trap", "deadline": "Before starting 'Tourist Trap'", "action": "HARD POINT OF NO RETURN. Starting Tourist Trap chains straight into Home Sweet Home & Discharge Time.", "reward": "Safety net before cash/car wipe", "req100": "No", "status": "Not Started", "source": "IGN Chapter 1 Missables; MetaForge", "notes": "Shows on map as 'Take Up Mattia's Offer' after Recalibration (still have free roam then). Starting it locks you into 3 back-to-back missions with no free roam: Tourist Trap, Home Sweet Home, and Discharge Time."}, {"order": 23, "chapter": "Chapter 1 (The Keys)", "category": "Mission Missable", "priority": "High", "title": "Andy's Jacket for Lucia", "deadline": "During 'Home Sweet Home'", "action": "After the house explodes, call Andy to pick you up and reach her car without being spotted (hide in the back seat through the checkpoint).", "reward": "Andy's leather 'Don't Trip' jacket", "req100": "No", "status": "Not Started", "source": "IGN Chapter 1 Missables", "notes": ""}, {"order": 24, "chapter": "Chapter 2 (Port Gellhorn)", "category": "Save Point", "priority": "High", "title": "Manual Save: Chapter 2 Start", "deadline": "On arriving at Starlet Motel", "action": "Permanent save at start of Chapter 2 (cash/guns from Ch. 1 carried over).", "reward": "Safety net", "req100": "No", "status": "Not Started", "source": "GameSpot (Strangers & Freaks)", "notes": ""}, {"order": 25, "chapter": "Chapter 2 (Port Gellhorn)", "category": "Mission Missable", "priority": "High", "title": "Destroy the Ambulance", "deadline": "Before 'Slam Dunk'", "action": "Shoot the oxygen tank in the back or torch it as soon as the task appears.", "reward": "Timed task completion", "req100": "No", "status": "Not Started", "source": "", "notes": ""}, {"order": 26, "chapter": "Chapter 2 (Port Gellhorn)", "category": "Side Mission (Timed)", "priority": "Medium", "title": "Vicki's Dance at Delights", "deadline": "Right after 'Girl's Trip'", "action": "Visit Delights around 6:00 PM that same evening before next story mission.", "reward": "Timed event", "req100": "No", "status": "Not Started", "source": "GameSpot (Strangers & Freaks)", "notes": ""}, {"order": 27, "chapter": "Chapter 2 (Port Gellhorn)", "category": "Optional / Flavor", "priority": "Low", "title": "Delights Cabaret Pool Game", "deadline": "Before 'Checking Out'", "action": "Play pool at Delights Cabaret while the opportunity is available during Chapter 2.", "reward": "Optional activity", "req100": "No", "status": "Not Started", "source": "U7BUY", "notes": ""}, {"order": 28, "chapter": "Chapter 2 (Port Gellhorn)", "category": "Money / Strategy", "priority": "High", "title": "Pay Linda Early ($900)", "deadline": "Before grocery run", "action": "Settle motel bill at reception as Lucia early (starts at $900, climbs if delayed).", "reward": "Saves cash + returns Lucia's necklace", "req100": "No", "status": "Not Started", "source": "GameSpot (Strangers & Freaks)", "notes": ""}, {"order": 29, "chapter": "Chapter 2 (Port Gellhorn)", "category": "Weapon / Gear", "priority": "High", "title": "Kingfishers Laird 350 Sniper", "deadline": "In the motel room (before touching anything else)", "action": "Pick up the Kingfishers Laird 350 sniper rifle at least once in the motel room before interacting with anything else to unlock it permanently.", "reward": "Unlocks sniper rifle for good", "req100": "No", "status": "Not Started", "source": "GTA BOOM", "notes": ""}, {"order": 30, "chapter": "Chapter 2 (Port Gellhorn)", "category": "Weapon / Gear", "priority": "High", "title": "CPD Moreland 850 (Police Shotgun)", "deadline": "During 'Capri Cops' (after Coffee Break)", "action": "Take it from the right side of the police car trunk while collecting your gear.", "reward": "Missable police shotgun", "req100": "No", "status": "Not Started", "source": "ConquestCapped", "notes": ""}, {"order": 31, "chapter": "Chapter 2 (Port Gellhorn)", "category": "Mission Missable", "priority": "Critical", "title": "Keep Kyle Alive (McKittrick Farm)", "deadline": "During 'Check Out McKittrick Farm'", "action": "Start at McKittrick's strawberry farm in North Kelly County (south of Mount Kalaga; triggered by falling plane or want ad poster). If Kyle dies or plane explodes, immediately Retry Checkpoint.", "reward": "Prevents Kyle strand stalling", "req100": "No", "status": "Not Started", "source": "GameSpot (Strangers & Freaks)", "notes": ""}, {"order": 32, "chapter": "Chapter 2 (Port Gellhorn)", "category": "Collectible", "priority": "High", "title": "Vicki Card", "deadline": "Before 'Checking Out'", "action": "On floor beside the toilet in the Starlet Motel office bathroom.", "reward": "Missable card", "req100": "No", "status": "Not Started", "source": "ConquestCapped", "notes": ""}, {"order": 33, "chapter": "Chapter 2 (Port Gellhorn)", "category": "Collectible", "priority": "High", "title": "Victor Maravilla Card", "deadline": "Before 'Checking Out'", "action": "On the fridge in the Starlet Motel cafeteria.", "reward": "Missable card", "req100": "No", "status": "Not Started", "source": "ConquestCapped; SPACE4GAMES", "notes": "Backup copy: bench outside restrooms in Ambrosia."}, {"order": 34, "chapter": "Chapter 2 (Port Gellhorn)", "category": "Collectible", "priority": "High", "title": "Bryson Powers Card", "deadline": "Before 'Checking Out'", "action": "On top of washing machine in Starlet Motel laundry room.", "reward": "Missable card", "req100": "No", "status": "Not Started", "source": "ConquestCapped", "notes": ""}, {"order": 35, "chapter": "Chapter 2 (Port Gellhorn)", "category": "Collectible", "priority": "High", "title": "Help Me Help You Help Me (Mag)", "deadline": "Before 'Checking Out'", "action": "Table by the lobby window / reception desk at Starlet Motel (also appears elsewhere).", "reward": "Missable magazine", "req100": "No", "status": "Not Started", "source": "ConquestCapped", "notes": ""}, {"order": 36, "chapter": "Chapter 2 (Port Gellhorn)", "category": "Collectible", "priority": "High", "title": "Children of Wizard Wang (Book)", "deadline": "Before 'Checking Out'", "action": "Cafeteria table by the door at Starlet Motel (also appears elsewhere).", "reward": "Missable magazine", "req100": "No", "status": "Not Started", "source": "ConquestCapped", "notes": ""}, {"order": 37, "chapter": "Chapter 2 (Port Gellhorn)", "category": "Side Mission (Timed)", "priority": "High", "title": "Help Wyman (Focus Boost)", "deadline": "Before 'Checking Out'", "action": "Look in the Starlet Motel parking lot for Wyman working on his Dominator. Help him by revving the engine while he works on it.", "reward": "Permanent Focus boost", "req100": "No", "status": "Not Started", "source": "GameSpot (Strangers & Freaks); U7BUY", "notes": ""}, {"order": 38, "chapter": "Chapter 2 (Port Gellhorn)", "category": "Money / Strategy", "priority": "Medium", "title": "Moses' Vehicle Registration", "deadline": "Before 'Checking Out'", "action": "Register vehicles through Moses while available in Chapter 2 to save money.", "reward": "Money-saving vehicle registration", "req100": "No", "status": "Not Started", "source": "U7BUY", "notes": ""}, {"order": 39, "chapter": "Chapter 2 (Port Gellhorn)", "category": "Side Mission (Timed)", "priority": "Medium", "title": "Billy (Thrillbilly Mud Club)", "deadline": "Ch. 2 start -> finishes in Ch. 3", "action": "After talking to Wyman in Starlet Motel parking lot, head to the Thrillbilly Mud Club in northern Kelly County to meet Billy.", "reward": "Multi-chapter S&F questline (finishes in Ch. 3)", "req100": "Maybe", "status": "Not Started", "source": "GameSpot (Strangers & Freaks); G2A News", "notes": "Note: PowerPyx/G2A News trophy docs classify Billy's missions (Thrillbillies & Twist Wrist, Smash, Grab) as remaining available post-game."}, {"order": 40, "chapter": "Chapter 2 (Port Gellhorn)", "category": "Side Mission (Timed)", "priority": "Medium", "title": "Bret Vogel (Hunting Activity Unlock)", "deadline": "Check Jason's texts (Ch. 2+)", "action": "Read Bret Vogel's text on Jason's phone and visit Killtelligence HQ in Lummox County (west of Lake Tallaloko, NE of Mount Kalaga National Park).", "reward": "Unlocks hunting activity + S&F questline", "req100": "Maybe", "status": "Not Started", "source": "GameSpot (Strangers & Freaks)", "notes": ""}, {"order": 41, "chapter": "Chapter 2 (Port Gellhorn)", "category": "Side Mission (Timed)", "priority": "High", "title": "Kelly County Missing Persons Case", "deadline": "Before 'Checking Out'", "action": "Find all 3 bodies and finish the investigation before checking out.", "reward": "Full case completion", "req100": "No", "status": "Not Started", "source": "ConquestCapped", "notes": ""}, {"order": 42, "chapter": "Chapter 2 (Port Gellhorn)", "category": "Save Point", "priority": "Critical", "title": "Manual Save: Pre-Checking Out", "deadline": "Before 'Checking Out' ($15k in BuckMe checking)", "action": "Triggers once $15,000 sits in BuckMe checking (pocket cash & Family Savings don't count). Starting it closes Starlet Motel permanently.", "reward": "Safety net", "req100": "No", "status": "Not Started", "source": "ConquestCapped", "notes": ""}, {"order": 43, "chapter": "Chapter 2 (Port Gellhorn)", "category": "Weapon / Gear", "priority": "High", "title": "Gutterball Moreland 850 (Shotgun)", "deadline": "During 'Checking Out'", "action": "When the situation at Starlet Motel escalates during Checking Out, check the bed inside the room and grab this unique shotgun before leaving.", "reward": "Unique missable shotgun", "req100": "No", "status": "Not Started", "source": "U7BUY", "notes": ""}, {"order": 44, "chapter": "Chapter 3 (Vice City)", "category": "Save Point", "priority": "High", "title": "Manual Save: Chapter 3 Start", "deadline": "On arriving at Bayside apt", "action": "Permanent save at start of Chapter 3.", "reward": "Safety net", "req100": "No", "status": "Not Started", "source": "GameSpot (Strangers & Freaks)", "notes": ""}, {"order": 45, "chapter": "Chapter 3 (Vice City)", "category": "Side Mission (Timed)", "priority": "High", "title": "Dubious Provenance (Halifax)", "deadline": "Before 'The Cartel Heist'", "action": "Drop statue off and choose 'Give' at Halifax's FIRST offer to get the 1972 Crowex Chronograph watch as collateral. If you turned him down, call back before The Cartel Heist to keep follow-up jobs.", "reward": "1972 Crowex Chronograph watch + strand completion", "req100": "No", "status": "Not Started", "source": "GTA BOOM; SPACE4GAMES", "notes": ""}, {"order": 46, "chapter": "Chapter 3 (Vice City)", "category": "Collectible", "priority": "Medium", "title": "Luxury Watch (Security Expert House)", "deadline": "Before opening Nicole's door", "action": "Inside the Security Expert's house, grab the luxury watch from the bedroom across the hall BEFORE opening Nicole's door.", "reward": "Missable luxury watch", "req100": "No", "status": "Not Started", "source": "GTA BOOM", "notes": "Verify exact chapter trigger while playing"}, {"order": 47, "chapter": "Chapter 3 (Vice City)", "category": "Weapon / Gear", "priority": "Critical", "title": "Monty's 1992 Gold Pistol", "deadline": "During 'The Missing Link'", "action": "After knocking Monty out & defeating 1st cartel enemy, walk back into photo room to loot pistol.", "reward": "Unique 1992 Gold Pistol", "req100": "No", "status": "Not Started", "source": "GameSpot (Strangers & Freaks)", "notes": ""}, {"order": 48, "chapter": "Chapter 3 (Vice City)", "category": "Weapon / Gear", "priority": "High", "title": "Gil's Kalinga .50 & $1,500", "deadline": "During 'Safe Word'", "action": "Open Gil's practice safe during the mission.", "reward": "Unique weapon + $1,500", "req100": "No", "status": "Not Started", "source": "GTA BOOM", "notes": "Verify exact chapter trigger while playing"}, {"order": 49, "chapter": "Chapter 3 (Vice City)", "category": "Mission Missable", "priority": "High", "title": "Boobie's Red Bag", "deadline": "During 'Bricked Up'", "action": "Pick up the red bag before leaving the mission area.", "reward": "+$3,500 bonus payout", "req100": "No", "status": "Not Started", "source": "GameSpot (Strangers & Freaks)", "notes": ""}, {"order": 50, "chapter": "Chapter 3 (Vice City)", "category": "Side Mission (Timed)", "priority": "High", "title": "Race Against Yago (Hourglass)", "deadline": "After 'Bumper to Bumper'", "action": "Switch to Jason -> Salton street racing meet -> talk to Santiago -> pick 'Freeway Run' -> finish 1st. Can expire mid-chapter — take the invite as soon as it arrives.", "reward": "Timed race reward + multi-mission coaching strand (free car)", "req100": "No", "status": "Not Started", "source": "GameSpot (Strangers & Freaks); SPACE4GAMES; G2A News", "notes": ""}, {"order": 51, "chapter": "Chapter 3 (Vice City)", "category": "Weapon / Gear", "priority": "High", "title": "Vanessa's Laptop (Code 92665)", "deadline": "Before 'The Cartel Heist'", "action": "Inspect laptop in Bayside bedroom for code 92665 -> Del Rio Blvd Garage (La Perle).", "reward": "Pink Pfister Growler ($29,450 reg / $20,600 sell quote) + La Perle garage", "req100": "No", "status": "Not Started", "source": "GameSpot (Strangers & Freaks); GTA BOOM", "notes": "Verify exact chapter trigger while playing"}, {"order": 52, "chapter": "Chapter 3 (Vice City)", "category": "Collectible", "priority": "High", "title": "Bayside Apartment Magazines (x2)", "deadline": "Before 'The Cartel Heist'", "action": "Pick up 'Passion B.C.' and 'Two Pricks in the Bush' before moving out.", "reward": "2 missable magazines", "req100": "No", "status": "Not Started", "source": "GameSpot (Strangers & Freaks)", "notes": ""}, {"order": 53, "chapter": "Chapter 3 (Vice City)", "category": "Collectible", "priority": "Medium", "title": "1010 Murals (5 total)", "deadline": "Before 'The Cartel Heist'", "action": "Photograph all 5 murals around Vice City.", "reward": "1010 Grotti Cheetah + free garage", "req100": "No", "status": "Not Started", "source": "GameSpot (Strangers & Freaks)", "notes": ""}, {"order": 54, "chapter": "Chapter 3 (Vice City)", "category": "Side Mission (Timed)", "priority": "Medium", "title": "Andy (Cellerica MLM Questline)", "deadline": "Chapter 3 (Bellville)", "action": "Visit Andy's newly purchased house in Bellville (south Leonard County) to start her Cellerica lifestyle/MLM cult storyline.", "reward": "Strangers & Freaks questline", "req100": "Maybe", "status": "Not Started", "source": "GameSpot (Strangers & Freaks)", "notes": ""}, {"order": 55, "chapter": "Chapter 3 (Vice City)", "category": "Side Mission (Timed)", "priority": "Medium", "title": "Stuntman (Papa Audacity)", "deadline": "Chapter 3 (after reading apt poster)", "action": "Read the poster board at Jason & Lucia's Vice City apartment, then visit the grassy area in south Ocean Beach (NE of Catalan Bay).", "reward": "Strangers & Freaks questline", "req100": "Maybe", "status": "Not Started", "source": "GameSpot (Strangers & Freaks)", "notes": ""}, {"order": 56, "chapter": "Chapter 3 (Vice City)", "category": "Side Mission (Timed)", "priority": "Medium", "title": "Protesters (South of VCIA)", "deadline": "Chapter 3+ (highway south of VCIA)", "action": "Drive along the highway south of Vice City International Airport (south Vice-Dale County) to trigger the purple '?' icon 'Check out the protest'.", "reward": "Strangers & Freaks jobs for both Jason & Lucia", "req100": "Maybe", "status": "Not Started", "source": "GameSpot (Strangers & Freaks)", "notes": ""}, {"order": 57, "chapter": "Chapter 3 (Vice City)", "category": "Money / Strategy", "priority": "Critical", "title": "Max Cartel Heist Payout (~$150k)", "deadline": "Preps + 'The Cartel Heist'", "action": "Keep all 3 explosives intact (Company Property), learn vault minigame (Safe Word), don't kill Monty early, blow all 3 towers (Hidden Charges).", "reward": "~$150k vs ~$100k payout", "req100": "No", "status": "Not Started", "source": "", "notes": ""}, {"order": 58, "chapter": "Chapter 3 (Vice City)", "category": "Save Point", "priority": "Critical", "title": "Manual Save: Pre-Cartel Heist", "deadline": "Before 'The Cartel Heist'", "action": "Completing heist moves you out of Bayside apt & locks timed quests.", "reward": "Safety net", "req100": "No", "status": "Not Started", "source": "GameSpot (Strangers & Freaks); GTA BOOM", "notes": ""}, {"order": 59, "chapter": "Chapter 4 (Ocean Beach)", "category": "Save Point", "priority": "High", "title": "Manual Save: Chapter 4 Start", "deadline": "Start of Chapter 4", "action": "Permanent save at start of Chapter 4.", "reward": "Safety net", "req100": "No", "status": "Not Started", "source": "GameSpot (Strangers & Freaks)", "notes": ""}, {"order": 60, "chapter": "Chapter 4 (Ocean Beach)", "category": "Money / Strategy", "priority": "Medium", "title": "Company Cars Selection", "deadline": "At Status Auto Imports", "action": "Compare stat cards carefully before choosing your 2 free cars.", "reward": "Best 2 free vehicles", "req100": "No", "status": "Not Started", "source": "GameSpot (Strangers & Freaks)", "notes": ""}, {"order": 61, "chapter": "Chapter 4 (Ocean Beach)", "category": "Optional / Flavor", "priority": "Medium", "title": "Duo Activities / Dates", "deadline": "Before 'Making Gainz'", "action": "Making Gainz splits Jason & Lucia up; finish any desired pair activities first.", "reward": "Pair scenes/bonding", "req100": "No", "status": "Not Started", "source": "GameSpot (Strangers & Freaks)", "notes": ""}, {"order": 62, "chapter": "Chapter 4 (Ocean Beach)", "category": "Side Mission (Timed)", "priority": "High", "title": "Bad Driver! (Andrea / Felipe)", "deadline": "Before 'Power Play'", "action": "Answer Andrea's text about Felipe and complete mission before advancing story.", "reward": "Choice: Felipe's Impaler OR $20,000", "req100": "No", "status": "Not Started", "source": "GTA BOOM; SPACE4GAMES", "notes": ""}, {"order": 63, "chapter": "Chapter 4 (Ocean Beach)", "category": "Side Mission (Timed)", "priority": "High", "title": "This Is a Free Call From… / Pick Up Shayna (Hourglass)", "deadline": "After 'Child's Play'", "action": "Answer Shayna's prison call as Lucia after 'Child's Play' before the hourglass 'Limited time' marker expires. Leads to a 3-enemy shootout in Raph's living room.", "reward": "$8,350 stash bag goods (must fence) + $348 cash", "req100": "No", "status": "Not Started", "source": "GameSpot (Strangers & Freaks); GTA BOOM; G2A News", "notes": ""}, {"order": 64, "chapter": "Chapter 4 (Ocean Beach)", "category": "Money / Strategy", "priority": "Critical", "title": "Eddie Acosta — Say NO", "deadline": "During 'Pool Day' -> rooftop party", "action": "Talk to Eddie at bar during Pool Day to unlock rooftop party. Say NO to his pitch.", "reward": "Keep $50,000", "req100": "No", "status": "Not Started", "source": "GameSpot (Strangers & Freaks)", "notes": ""}, {"order": 65, "chapter": "Chapter 4 (Ocean Beach)", "category": "Weapon / Gear", "priority": "High", "title": "Pilot Pete's Hangar Loot (3718)", "deadline": "During 'The Last Mile: Passing the Torch'", "action": "Loot KZ-59 weapon & safe (code 3718) inside hangar BEFORE boarding the plane.", "reward": "KZ-59 + safe loot", "req100": "No", "status": "Not Started", "source": "", "notes": ""}, {"order": 66, "chapter": "Chapter 4 (Ocean Beach)", "category": "Side Mission (Timed)", "priority": "Medium", "title": "Pilot Pete's Delivery Flights", "deadline": "After Pilot Pete's story mission", "action": "Watch for Pete's text after hangar mission. Keep plane intact to avoid -$3,000 repair fee on Backseat Pilot ($20k/$17k), Over and Out ($20k/$17k), Hostile Takeover ($17k after bridge hit), Stormy Weather ($17k).", "reward": "$17,000–$20,000 per intact run", "req100": "Maybe", "status": "Not Started", "source": "GameSpot (Strangers & Freaks); GTA BOOM", "notes": ""}, {"order": 67, "chapter": "Chapter 4 (Ocean Beach)", "category": "Money / Strategy", "priority": "Medium", "title": "Yasmani's Jewelry Jobs", "deadline": "Until handed over in Little Cuba", "action": "Avoid dying or getting arrested on the way back to Yasmani's smoke shop in Little Cuba or you can lose the haul.", "reward": "$20,000 total ($6,300 chain, $9,000 ring, $4,700 necklace)", "req100": "Yes", "status": "Not Started", "source": "GTA BOOM", "notes": ""}, {"order": 68, "chapter": "Chapter 4 (Ocean Beach)", "category": "Money / Strategy", "priority": "Medium", "title": "Rockridge Payday Loans Robbery", "deadline": "Before first hit (estimate drops after)", "action": "Pay Yasmani $1,000 for the tip, hit the Rockridge Payday Loans store, and fence the marked bills. After hitting it, its estimate drops to $2,000–$5,000.", "reward": "$15,000+ in marked bills", "req100": "Yes", "status": "Not Started", "source": "GTA BOOM", "notes": ""}, {"order": 69, "chapter": "Chapter 4 (Ocean Beach)", "category": "Weapon / Gear", "priority": "Critical", "title": "Francisco's LMG-6", "deadline": "During 'VCIA Takedown'", "action": "Pick up during final ground shootout while defending Andrea, BEFORE getting into the van. Closes Ajax Gym area.", "reward": "Unique LMG-6", "req100": "No", "status": "Not Started", "source": "", "notes": ""}, {"order": 70, "chapter": "Chapter 4 (Ocean Beach)", "category": "Save Point", "priority": "Critical", "title": "Manual Save: Pre-Y Hotel Note", "deadline": "After 'VCIA Takedown'", "action": "Save before picking up the message at the Y Hotel front desk. Some Ch. 4 side jobs have earlier deadlines.", "reward": "Safety net", "req100": "No", "status": "Not Started", "source": "SPACE4GAMES", "notes": ""}, {"order": 71, "chapter": "Chapter 5 (The Finale)", "category": "Save Point", "priority": "Critical", "title": "Manual Save: Pre-Protective Custody", "deadline": "Before Abe's office ($150k transfer)", "action": "Transfer $150k to Abe via BuckMe & visit Lucretia Law Group. Prompt asks Proceed/Postpone. Locks relationship level; post-game drops you right before this.", "reward": "Permanent pre-finale free roam save", "req100": "No", "status": "Not Started", "source": "", "notes": ""}];
+    const MANUAL_SAVES = [{"slot": "Slot 1", "chapter": "Prologue -> Ch. 1", "moment": "As soon as you gain free control in The Keys", "why": "Skip prologue on future replays."}, {"slot": "Slot 2", "chapter": "Chapter 1 (The Keys)", "moment": "Right BEFORE starting 'Tourist Trap'", "why": "Before cash/house/car wipe; grab any missed Ch. 1 items."}, {"slot": "Slot 3", "chapter": "Chapter 2 (Port Gellhorn)", "moment": "On arriving at Starlet Motel", "why": "Clean start of Ch. 2 with carried-over $5k & weapons."}, {"slot": "Slot 4", "chapter": "Chapter 2 (Port Gellhorn)", "moment": "Right BEFORE starting 'Checking Out'", "why": "Before Starlet Motel closes permanently."}, {"slot": "Slot 5", "chapter": "Chapter 3 (Vice City)", "moment": "On arriving at Bayside apartment", "why": "Clean start of Ch. 3."}, {"slot": "Slot 6", "chapter": "Chapter 3 (Vice City)", "moment": "Right BEFORE 'The Cartel Heist'", "why": "Before moving out of Bayside apt & heist payout locks."}, {"slot": "Slot 7", "chapter": "Chapter 4 (Ocean Beach)", "moment": "Start of Chapter 4", "why": "Clean start of Ch. 4."}, {"slot": "Slot 8", "chapter": "Chapter 4 (Ocean Beach)", "moment": "After 'VCIA Takedown', BEFORE Y Hotel front desk note", "why": "Before 'Sunset' locks free roam."}, {"slot": "Slot 9", "chapter": "Chapter 5 (The Finale)", "moment": "At the 'Proceed / Postpone' prompt before 'Protective Custody'", "why": "Permanent pre-finale save; matches post-credits free roam."}];
+    const SAFE_SKIPS = [{"activity": "Stunt Jumps & Ramp Challenges", "available": "Yes", "req100": "Yes (100%)", "notes": "No chapter deadline; clean up freely after credits."}, {"activity": "Most Strangers & Freaks (non-hourglass)", "available": "Yes", "req100": "Yes (100%)", "notes": "Only skip ones that show an hourglass icon or appear in the Checklist tab."}, {"activity": "Kenton's Treasure Dives", "available": "Yes", "req100": "Optional / 100%", "notes": "Save for post-game when you have cash & gear."}, {"activity": "World Card Sets (non-motel)", "available": "Yes", "req100": "Yes (100%)", "notes": "Only grab the 3 Starlet Motel cards before 'Checking Out' in Ch. 2."}, {"activity": "World Magazines (non-safehouse)", "available": "Yes", "req100": "Optional / 100%", "notes": "Only grab Jason's House (Ch. 1) and Bayside Apt (Ch. 3) magazines."}, {"activity": "Illegal Operations / Side Grinding", "available": "Yes", "req100": "Optional / 100%", "notes": "Better to do post-game without risking timed story advances."}, {"activity": "Vehicle Upgrades in Chapter 1", "available": "No (Wiped)", "req100": "No", "notes": "SKIP in Ch. 1! No personal vehicles carry into Chapter 2."}, {"activity": "Extra Cash Above $5,000 in Ch. 1", "available": "No (Wiped)", "req100": "No", "notes": "Deposit exactly $5,000 in BuckMe Family Savings; spend the rest on guns/tattoos."}];
+
+    let items = loadItems();
+
+    function loadItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+    }
+
+    function saveLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      } catch (e) {}
+    }
+
+    function dismissSpoiler() {
+      document.getElementById("spoilerBanner").classList.add("hidden");
+      try { localStorage.setItem(SPOILER_KEY, "1"); } catch (e) {}
+    }
+
+    function toggleMobileFilters() {
+      document.getElementById("filterControls").classList.toggle("hidden");
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function priorityBadge(p) {
+      const map = {
+        Critical: "bg-rose-500/20 text-rose-300 border-rose-500/40",
+        High: "bg-amber-500/20 text-amber-300 border-amber-500/40",
+        Medium: "bg-cyan-500/20 text-cyan-300 border-cyan-500/40",
+        Low: "bg-slate-600/30 text-slate-300 border-slate-500/40",
+        Optional: "bg-purple-500/20 text-purple-300 border-purple-500/40"
+      };
+      return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${map[p] || map.Medium}">${esc(p)}</span>`;
+    }
+
+    function populateFilters() {
+      const chSel = document.getElementById("chapterFilter");
+      const catSel = document.getElementById("categoryFilter");
+      const curCh = chSel.value, curCat = catSel.value;
+      const chapters = [...new Set(items.map(i => i.chapter).filter(Boolean))];
+      const cats = [...new Set(items.map(i => i.category).filter(Boolean))];
+      chSel.innerHTML = '<option value="">All Chapters</option>' + chapters.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      catSel.innerHTML = '<option value="">All Categories</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      chSel.value = curCh;
+      catSel.value = curCat;
+    }
+
+    function switchTab(tab) {
+      ["checklist", "dashboard", "saves", "skips"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("tab-active", btn.dataset.tab === tab);
+      });
+      if (tab === "dashboard") renderDashboard();
+      if (tab === "checklist") renderChecklist();
+      if (tab === "saves") renderSaves();
+      if (tab === "skips") renderSkips();
+    }
+
+    function updateStatus(idx, status) {
+      items[idx].status = status;
+      saveLocal();
+      renderChecklist();
+      renderDashboard();
+    }
+
+    function renderChecklist() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const ch = document.getElementById("chapterFilter").value;
+      const cat = document.getElementById("categoryFilter").value;
+      const pri = document.getElementById("priorityFilter").value;
+      const st = document.getElementById("statusFilter").value;
+
+      const sorted = items.map((item, idx) => ({ item, idx }))
+        .sort((a, b) => (a.item.order || 0) - (b.item.order || 0));
+
+      const filtered = sorted.filter(({ item }) => {
+        if (ch && item.chapter !== ch) return false;
+        if (cat && item.category !== cat) return false;
+        if (pri && item.priority !== pri) return false;
+        if (st && item.status !== st) return false;
+        if (q) {
+          const hay = [item.title, item.chapter, item.category, item.deadline, item.action, item.reward, item.notes, item.source].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const done = items.filter(i => i.status === "Done").length;
+      const skipped = items.filter(i => i.status === "Skipped").length;
+      const pct = Math.round((done / Math.max(1, items.length - skipped)) * 100);
+      document.getElementById("resultCount").textContent = `Showing ${filtered.length} of ${items.length} items`;
+      document.getElementById("quickProgress").textContent = `${done} done (${pct}%)`;
+
+      const container = document.getElementById("checklistContainer");
+      if (!filtered.length) {
+        container.innerHTML = `<div class="glass rounded-2xl p-8 text-center text-slate-400">No items match your filters.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(({ item, idx }) => {
+        const isSave = item.category === "Save Point";
+        const isDone = item.status === "Done";
+        return `
+        <article class="glass rounded-2xl p-4 sm:p-5 transition ${isSave ? "save-row" : ""} ${isDone ? "done-row" : ""}">
+          <div class="flex flex-col md:flex-row md:items-start justify-between gap-3">
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                <span class="text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">#${item.order}</span>
+                <span class="text-xs font-semibold text-cyan-300">${esc(item.chapter)}</span>
+                <span class="text-[11px] px-2 py-0.5 rounded-full ${isSave ? "bg-cyan-500/20 text-cyan-200 border border-cyan-400/40" : "bg-slate-800 text-slate-300 border border-slate-700"}">${esc(item.category)}</span>
+                ${priorityBadge(item.priority)}
+              </div>
+              <h3 class="text-base sm:text-lg font-bold text-white ${isDone ? "line-through decoration-emerald-400/70" : ""}">${esc(item.title)}</h3>
+              ${item.deadline ? `<p class="text-xs text-amber-300 font-medium mt-1">Deadline: ${esc(item.deadline)}</p>` : ""}
+              ${item.action ? `<p class="text-sm text-slate-200 mt-2 leading-relaxed">${esc(item.action)}</p>` : ""}
+              <div class="flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-400 mt-2.5">
+                ${item.reward ? `<span><strong class="text-slate-300">Reward:</strong> ${esc(item.reward)}</span>` : ""}
+                ${item.source ? `<span><strong class="text-slate-300">Source:</strong> ${esc(item.source)}</span>` : ""}
+              </div>
+              ${item.notes ? `<p class="text-xs text-pink-200/90 bg-pink-500/10 border border-pink-500/20 rounded-xl px-3 py-2 mt-2.5">${esc(item.notes)}</p>` : ""}
+            </div>
+            <div class="flex flex-row md:flex-col items-center md:items-end gap-2 shrink-0 pt-1">
+              <select onchange="updateStatus(${idx}, this.value)"
+                class="min-h-[44px] px-3 rounded-xl text-sm font-semibold border bg-slate-900 text-white border-slate-600 focus:border-pink-500">
+                ${["Not Started", "In Progress", "Done", "Skipped", "Missed"].map(s => `<option value="${s}" ${item.status === s ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+              <button onclick="openEditModal(${idx})" class="min-h-[40px] px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300 font-medium">
+                Edit
+              </button>
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+    }
+
+    function renderDashboard() {
+      const total = items.length;
+      const done = items.filter(i => i.status === "Done").length;
+      const prog = items.filter(i => i.status === "In Progress").length;
+      const rem = items.filter(i => i.status === "Not Started").length;
+      const skipMiss = items.filter(i => i.status === "Skipped" || i.status === "Missed").length;
+      const skippedOnly = items.filter(i => i.status === "Skipped").length;
+      const pct = Math.round((done / Math.max(1, total - skippedOnly)) * 100);
+
+      const kpis = [
+        ["Total Items", total, "text-white"],
+        ["Done", done, "text-emerald-400"],
+        ["In Progress", prog, "text-cyan-400"],
+        ["Remaining", rem, "text-amber-300"],
+        ["Skipped / Missed", skipMiss, "text-rose-400"],
+        ["Completion", pct + "%", "text-pink-400"],
+      ];
+      document.getElementById("kpiGrid").innerHTML = kpis.map(([label, val, color]) => `
+        <div class="glass rounded-2xl p-4">
+          <div class="text-xs text-slate-400 uppercase tracking-wide">${label}</div>
+          <div class="text-2xl font-extrabold mt-1 ${color}">${val}</div>
+        </div>
+      `).join("");
+
+      const chapters = [...new Set(items.map(i => i.chapter).filter(Boolean))];
+      document.getElementById("chapterBreakdown").innerHTML = chapters.map(c => {
+        const list = items.filter(i => i.chapter === c);
+        const d = list.filter(i => i.status === "Done").length;
+        const s = list.filter(i => i.status === "Skipped").length;
+        const p = Math.round((d / Math.max(1, list.length - s)) * 100);
+        return `<div>
+          <div class="flex justify-between text-sm mb-1">
+            <span class="font-medium text-slate-200">${esc(c)}</span>
+            <span class="text-slate-400">${d}/${list.length} (${p}%)</span>
+          </div>
+          <div class="h-2.5 bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-pink-500 to-cyan-400 rounded-full" style="width:${p}%"></div>
+          </div>
+        </div>`;
+      }).join("");
+
+      const cats = [...new Set(items.map(i => i.category).filter(Boolean))];
+      document.getElementById("categoryBreakdown").innerHTML = cats.map(c => {
+        const list = items.filter(i => i.category === c);
+        const d = list.filter(i => i.status === "Done").length;
+        const p = Math.round((d / Math.max(1, list.length)) * 100);
+        return `<div>
+          <div class="flex justify-between text-sm mb-1">
+            <span class="font-medium text-slate-200">${esc(c)}</span>
+            <span class="text-slate-400">${d}/${list.length} (${p}%)</span>
+          </div>
+          <div class="h-2.5 bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 rounded-full" style="width:${p}%"></div>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderSaves() {
+      document.getElementById("savesList").innerHTML = MANUAL_SAVES.map(s => `
+        <div class="rounded-2xl p-4 save-row border border-cyan-500/20">
+          <div class="text-xs font-mono text-cyan-300 font-bold mb-1">${esc(s.slot)} &bull; ${esc(s.chapter)}</div>
+          <div class="text-sm font-bold text-white">${esc(s.moment)}</div>
+          <p class="text-xs text-slate-300 mt-1.5">${esc(s.why)}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderSkips() {
+      document.getElementById("skipsList").innerHTML = SAFE_SKIPS.map(s => `
+        <div class="rounded-2xl p-4 bg-slate-900/70 border border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-white text-sm">${esc(s.activity)}</div>
+            <p class="text-xs text-slate-300 mt-1">${esc(s.notes)}</p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0 text-[11px] font-semibold">
+            <span class="px-2.5 py-1 rounded-full ${s.available.startsWith('Yes') ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'}">Post-Game: ${esc(s.available)}</span>
+            <span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-600">100%: ${esc(s.req100)}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openAddModal() {
+      document.getElementById("modalTitle").textContent = "Add Missable Item";
+      document.getElementById("editIndex").value = "-1";
+      document.getElementById("fOrder").value = items.length + 1;
+      document.getElementById("fChapter").value = "Chapter 1 (The Keys)";
+      document.getElementById("fCategory").value = "Side Mission (Timed)";
+      document.getElementById("fPriority").value = "High";
+      document.getElementById("fTitle").value = "";
+      document.getElementById("fDeadline").value = "";
+      document.getElementById("fAction").value = "";
+      document.getElementById("fReward").value = "";
+      document.getElementById("fSource").value = "";
+      document.getElementById("fNotes").value = "";
+      document.getElementById("itemModal").classList.remove("hidden");
+    }
+
+    function openEditModal(idx) {
+      const it = items[idx];
+      document.getElementById("modalTitle").textContent = "Edit Item #" + it.order;
+      document.getElementById("editIndex").value = idx;
+      document.getElementById("fOrder").value = it.order;
+      document.getElementById("fChapter").value = it.chapter;
+      document.getElementById("fCategory").value = it.category;
+      document.getElementById("fPriority").value = it.priority;
+      document.getElementById("fTitle").value = it.title;
+      document.getElementById("fDeadline").value = it.deadline;
+      document.getElementById("fAction").value = it.action;
+      document.getElementById("fReward").value = it.reward;
+      document.getElementById("fSource").value = it.source;
+      document.getElementById("fNotes").value = it.notes;
+      document.getElementById("itemModal").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("itemModal").classList.add("hidden");
+    }
+
+    function saveItem(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById("editIndex").value, 10);
+      const entry = {
+        order: parseInt(document.getElementById("fOrder").value, 10) || (items.length + 1),
+        chapter: document.getElementById("fChapter").value,
+        category: document.getElementById("fCategory").value,
+        priority: document.getElementById("fPriority").value,
+        title: document.getElementById("fTitle").value.trim(),
+        deadline: document.getElementById("fDeadline").value.trim(),
+        action: document.getElementById("fAction").value.trim(),
+        reward: document.getElementById("fReward").value.trim(),
+        req100: idx >= 0 ? (items[idx].req100 || "No") : "No",
+        status: idx >= 0 ? items[idx].status : "Not Started",
+        source: document.getElementById("fSource").value.trim(),
+        notes: document.getElementById("fNotes").value.trim()
+      };
+      if (idx >= 0) items[idx] = entry;
+      else items.push(entry);
+      saveLocal();
+      populateFilters();
+      renderChecklist();
+      renderDashboard();
+      closeModal();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "gta6-missables-progress.json";
+      a.click();
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (Array.isArray(data) && data.length) {
+            items = data;
+            saveLocal();
+            populateFilters();
+            renderChecklist();
+            renderDashboard();
+            alert("Imported " + data.length + " items successfully!");
+          }
+        } catch (err) {
+          alert("Invalid JSON file.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    function exportCSV() {
+      const cols = ["order","chapter","category","priority","title","deadline","action","reward","req100","status","source","notes"];
+      const escCsv = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const csv = [cols.join(","), ...items.map(i => cols.map(c => escCsv(i[c])).join(","))].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "gta6-missables-progress.csv";
+      a.click();
+    }
+
+    function resetData() {
+      if (!confirm("Reset all statuses and custom edits back to the default 71 items?")) return;
+      items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+      saveLocal();
+      populateFilters();
+      renderChecklist();
+      renderDashboard();
+    }
+
+    // Init
+    try {
+      if (localStorage.getItem(SPOILER_KEY) === "1") {
+        document.getElementById("spoilerBanner").classList.add("hidden");
+      }
+    } catch (e) {}
+    populateFilters();
+    switchTab("checklist");
+  </script>
+</body>
+</html>
