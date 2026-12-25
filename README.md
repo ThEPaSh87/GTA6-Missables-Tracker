@@ -4,7 +4,7 @@
 
 A free, mobile-friendly, strictly chronological checklist for **Grand Theft Auto VI** — built for players who don't want to miss timed quests, unique weapons, choices, or points of no return.
 
-**[Open the Live Tracker](https://YOUR-USERNAME.github.io/gta6-missables-tracker/)**
+**[Open the Live Tracker](https://thepash87.github.io/GTA6-Missables-Tracker/)**
 
 Since GTA 6 has **no mission replay or chapter select at launch**, manual saves are your only safety net. This tracker skips the post-game filler and walks you straight down the **91 mandatory story missions** in exact play order.
 
@@ -27,7 +27,7 @@ Since GTA 6 has **no mission replay or chapter select at launch**, manual saves 
 Download `index.html` and open it in any browser — no server or install required.
 
 ## Found a Missable or Correction?
-Open an [Issue](https://github.com/YOUR-USERNAME/gta6-missables-tracker/issues) with the chapter, mission trigger, and deadline so it can be verified and added.
+Open an [Issue](https://github.com/ThEPaSh87/GTA6-Missables-Tracker/issues) with the chapter, mission trigger, and deadline so it can be verified and added.
 
 ## Credits & Sources
 Compiled from **personal playthrough experience**, **friends**, and cross-referenced with:
@@ -40,6 +40,6 @@ Compiled from **personal playthrough experience**, **friends**, and cross-refere
 - MetaForge
 
 ## Disclaimer & License
-- **Code & App:** Released under the [MIT License](LICENSE). Copyright (c) 2026 Pasha Saglam (`YOUR-USERNAME`).
+- **Code & App:** Released under the [MIT License](LICENSE). Copyright (c) 2026 Pasha Saglam (`ThEPaSh87`).
 - **Data & Sources:** All game facts are cross-referenced from public guides listed above, friends, and personal playthrough experience. Credit for the original guides belongs to their respective authors.
 - **Trademarks:** *Grand Theft Auto VI* and related names are trademarks of Rockstar Games / Take-Two Interactive. This is an unofficial, non-commercial fan project.
